@@ -13,20 +13,24 @@ The project is estimated to be completed around **January 2027**.
 
 ## Current Status
 
-During 2026, I refined and debugged the entire BB‑Zero training pipeline. A critical breakthrough was identifying and fixing an incomplete sign‑inversion bug during player‑perspective board transformations that had previously stalled learning. Immediately after this fix, a short test run of just **25,000 self‑play games** achieved a draw against an expert‑level engine—a result that had been impossible even after 80,000 games prior to the fix.
+During 2026, I refined and debugged the entire BB‑Zero training pipeline. A critical breakthrough was identifying and fixing an incomplete sign‑inversion bug during player‑perspective board transformations that had previously stalled learning.
 
 On November 1, 2026, I also expanded the network output to a unified **1024‑action policy space** with strict legal‑move masking across inference, MCTS, and training, removing legacy code from earlier versions.
 
+In November, BB‑Zero completed a preliminary run of just **25,000 self‑play games** over nearly two days—with several interruptions and uncleaned games containing early errors. Even under those imperfect conditions, the small network already reached a **medium level (just below advanced)**, edging out *Matilde 1.18b* in evaluation matches.
+
 Thanks to the speed and low RAM/CPU footprint of the new C++ bitboard core and the **`tt3` search architecture**, the engine now scales from 4–8 workers up to **512–1,024 simultaneous workers** on an RTX 4060 (16 GB RAM) while keeping memory low and stable. Because of this massive speedup, what previously required months can now be completed in **a couple of weeks**.
 
-### Training Plan (Starting This Sunday)
+### Training Plan (Starting December 13, 2026)
 
-Full‑scale training begins **this Sunday, November 22, 2026,** using a **200,000‑game sliding window** (automatically purging older games as new ones accumulate) and running **512 concurrent workers 24/7** to maintain optimal thermal stability:
+Full‑scale, uninterrupted training begins **Sunday, December 13, 2026 (evening)** and will run non‑stop for **1 week** (through **December 20, 2026**), using a **200,000‑game sliding window** (automatically purging older games as new ones accumulate) and running **512 concurrent workers 24/7** to maintain optimal thermal stability:
 
 1. **Experiment 1 — Small Network (~7 MB, *La Marioneta*):** Running non‑stop for **1 week** of pure self‑play to maximize game volume and validate scaling.
-2. **Experiment 2 — Large Network (~30 MB, *La MarionetaG*):** Pre‑trained on a database of classical Spanish checkers games played by top engines and grandmasters—converted via my custom **`txt2npz`** tool (adapted from *verifikator*)—followed by **2 weeks** of uninterrupted self‑play.
+2. **Experiment 2 — Large Network (~30 MB, *La MarionetaG*):** Pre‑trained on a database of classical Spanish checkers games played by top engines and grandmasters—converted via my custom **`txt2npz`** tool (adapted from *verifikator*)—followed by uninterrupted self‑play.
 
-Once training concludes, BB‑Zero will be tested in evaluation matches against expert engines (including *Matilde* from CheckerBoard) to determine if it is ready to face **Profound**.
+### Evaluation & Sparring Roadmap
+
+Once this 1‑week uninterrupted training run concludes, BB‑Zero will be tested against its new sparring partner, **Raptor SIMP** (https://github.com/Coconut3600/Raptor-NNUE), to measure its real progress. If Raptor crushes BB‑Zero, it will get **one additional week of training** to push its strength even further—preparing it to face all top Spanish checkers engines and ultimately test whether it can defeat **Profound**.
 
 ---
 
