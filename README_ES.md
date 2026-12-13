@@ -13,20 +13,24 @@ Se estima que el proyecto estará terminado alrededor de **enero de 2027**.
 
 ## Estado Actual
 
-Durante 2026, continué refinando y depurando toda la canalización de entrenamiento de BB‑Zero. Un avance decisivo fue identificar y corregir un error incompleto de inversión de signos durante las transformaciones del tablero según la perspectiva del jugador, el cual había estancado el aprendizaje anteriormente. Inmediatamente después de esta corrección, una prueba corta de apenas **25,000 partidas de self‑play** logró empatar contra un motor de nivel experto, un resultado que había sido imposible incluso tras 80,000 partidas antes de corregir el error.
+Durante 2026, continué refinando y depurando toda la canalización de entrenamiento de BB‑Zero. Un avance decisivo fue identificar y corregir un error incompleto de inversión de signos durante las transformaciones del tablero según la perspectiva del jugador, el cual había estancado el aprendizaje anteriormente.
 
 El 1 de noviembre de 2026 también completé una actualización importante en la representación de políticas de BB‑Zero. La salida de la red fue ampliada a un espacio unificado de **1024 acciones de política** con enmascaramiento estricto de movimientos legales en la inferencia, el MCTS y el entrenamiento, eliminando código heredado de versiones anteriores del motor.
 
+En noviembre, BB‑Zero realizó una prueba preliminar de apenas **25,000 partidas de self‑play** durante casi dos días —con varias interrupciones y sin limpiar partidas con errores iniciales—. Aun bajo esas condiciones imperfectas, la red pequeña ya alcanzó un **nivel medio (justo debajo de avanzado)**, logrando superar ligeramente a *Matilde 1.18b* en partidas de evaluación.
+
 Gracias a la velocidad y al bajo consumo de RAM y CPU del nuevo núcleo de bitboards en C++ y de la **arquitectura de búsqueda `tt3`**, el motor escala ahora de 4–8 *workers* hasta **512–1,024 *workers* simultáneos** en una RTX 4060 (16 GB de RAM), manteniendo el consumo de memoria bajo y estable. Debido a esta enorme aceleración, lo que antes requería meses ahora puede completarse en **un par de semanas**.
 
-### Plan de Entrenamiento (Comienza el Domingo 22 de Noviembre de 2026)
+### Plan de Entrenamiento (Comienza el Domingo 13 de Diciembre de 2026)
 
-El entrenamiento a gran escala comienza **este domingo 22 de noviembre de 2026** utilizando una **ventana deslizante de 200,000 partidas** (eliminando automáticamente las partidas más antiguas conforme se acumulan nuevas) y ejecutando **512 *workers* concurrentes las 24 horas del día** para mantener una estabilidad térmica óptima:
+El entrenamiento ininterrumpido a gran escala comienza **el domingo 13 de diciembre de 2026 (tarde/noche)** y correrá sin detenerse durante **1 semana** (hasta el **20 de diciembre de 2026**), utilizando una **ventana deslizante de 200,000 partidas** (eliminando automáticamente las partidas más antiguas conforme se acumulan nuevas) y ejecutando **512 *workers* concurrentes las 24 horas del día** para mantener una estabilidad térmica óptima:
 
 1. **Experimento 1 — Red Pequeña (~7 MB, *La Marioneta*):** Ejecución ininterrumpida durante **1 semana** de autojuego puro para maximizar el volumen de partidas y validar el escalado.
-2. **Experimento 2 — Red Grande (~30 MB, *La MarionetaG*):** Preentrenada con una base de datos de partidas clásicas de damas españolas jugadas entre los mejores motores y grandes maestros —convertida mediante mi herramienta personalizada **`txt2npz`** (adaptada a partir de *verifikator*)—, seguida de **2 semanas** de autojuego continuo.
+2. **Experimento 2 — Red Grande (~30 MB, *La MarionetaG*):** Preentrenada con una base de datos de partidas clásicas de damas españolas jugadas entre los mejores motores y grandes maestros —convertida mediante mi herramienta personalizada **`txt2npz`** (adaptada a partir de *verifikator*)—, seguida de autojuego continuo.
 
-Una vez concluido el entrenamiento, BB‑Zero será puesto a prueba en partidas de evaluación contra motores expertos (incluido *Matilde* de CheckerBoard) para medir su fuerza y determinar si está listo para enfrentarse a **Profound**.
+### Evaluación y Sparring
+
+Al concluir esta semana de entrenamiento continuo, BB‑Zero volverá a ser puesto a prueba frente a su nuevo sparring, **Raptor SIMP** (https://github.com/Coconut3600/Raptor-NNUE), para medir su progreso real. Si Raptor aplasta a BB‑Zero, le daré **una semana adicional de entrenamiento** para llevarlo a un nivel superior, preparándolo para enfrentarse a todos los programas de Damas Españolas y ver si logra derrotar a **Profound**.
 
 ---
 
@@ -62,4 +66,3 @@ A continuación se muestra una captura de pantalla de la GUI actual.
 ### Modo de Juego
 
 ![Modo de Juego](images/gameplay_es.png)
-
