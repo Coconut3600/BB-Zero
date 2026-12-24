@@ -25,7 +25,7 @@ Thanks to the speed and low RAM/CPU footprint of the new C++ bitboard core and t
 
 Full‑scale, uninterrupted training begins **Sunday, December 13, 2026 (evening)** and will run non‑stop for **1 week** (through **December 20, 2026**), using a **200,000‑game sliding window** (automatically purging older games as new ones accumulate) and running **512 concurrent workers 24/7** to maintain optimal thermal stability:
 
-1. **Experiment 1 — Small Network (~7 MB, *La Marioneta*):** Running non‑stop for **1 week** of pure self‑play to maximize game volume and validate scaling.
+1. **Experiment 1 — Small Network (~7 MB, *La Marioneta*):** Concluded with **500,000 self-play games**. Self-play was updated with 2-move openings and adjusted noise to improve strength. Today I am testing it in a 2-move match against an engine stronger than *Matilde*; if it beats that engine, I will train it for one more week up to **1,000,000 games**, and once it can defeat it, I will test it against **Raptor**. Otherwise, I will move to Experiment 2.
 2. **Experiment 2 — Large Network (~30 MB, *La MarionetaG*):** Pre‑trained on a database of classical Spanish checkers games played by top engines and grandmasters—converted via my custom **`txt2npz`** tool (adapted from *verifikator*)—followed by uninterrupted self‑play.
 
 ### Evaluation & Sparring Roadmap
