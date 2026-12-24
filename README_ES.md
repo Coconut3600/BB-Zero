@@ -25,7 +25,7 @@ Gracias a la velocidad y al bajo consumo de RAM y CPU del nuevo núcleo de bitbo
 
 El entrenamiento ininterrumpido a gran escala comienza **el domingo 13 de diciembre de 2026 (tarde/noche)** y correrá sin detenerse durante **1 semana** (hasta el **20 de diciembre de 2026**), utilizando una **ventana deslizante de 200,000 partidas** (eliminando automáticamente las partidas más antiguas conforme se acumulan nuevas) y ejecutando **512 *workers* concurrentes las 24 horas del día** para mantener una estabilidad térmica óptima:
 
-1. **Experimento 1 — Red Pequeña (~7 MB, *La Marioneta*):** Ejecución ininterrumpida durante **1 semana** de autojuego puro para maximizar el volumen de partidas y validar el escalado.
+1. **Experimento 1 — Red Pequeña (~7 MB, *La Marioneta*):** Concluyó con **500,000 partidas de self‑play**. Además, agregué aperturas de 2 movimientos y ajuste de ruido a las partidas de *self‑play* para darle más fuerza. Hoy lo mediré en un enfrentamiento a 2 movimientos contra un motor más fuerte que *Matilde*; si le gana, lo pondré una semana más hasta **1 millón de partidas**, y una vez que logre ganarle ya lo mediré contra **Raptor**. Si no, pasaré al Experimento 2.
 2. **Experimento 2 — Red Grande (~30 MB, *La MarionetaG*):** Preentrenada con una base de datos de partidas clásicas de damas españolas jugadas entre los mejores motores y grandes maestros —convertida mediante mi herramienta personalizada **`txt2npz`** (adaptada a partir de *verifikator*)—, seguida de autojuego continuo.
 
 ### Evaluación y Sparring
@@ -60,7 +60,7 @@ Agradecimientos especiales a **Herson P. Guier**, mi consultor y experto en regl
 
 ## Vista Previa de la GUI
 
-A continuación se muestra una captura de pantalla de la GUI actual.  
+A continuación se muestra una captura de pantalla de la GUI actual.
 (Nota: la red neuronal mostrada aquí aún no ha sido entrenada correctamente.)
 
 ### Modo de Juego
