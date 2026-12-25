@@ -1,51 +1,50 @@
-## BB‑Zero — Descripción del Proyecto
+## BB-Zero — Descripción del Proyecto
 
-BB‑Zero es un motor estilo AlphaZero para damas españolas, que utiliza PUCT, Monte Carlo Tree Search (MCTS), ruido Dirichlet, temperatura y autoentrenamiento puro (*self‑play*) sin heurísticas. El primer prototipo completo del programa se terminó el 16 de enero de 2026 y, tras meses de optimización, el motor ya está finalizado y entrando en la fase de entrenamiento a gran escala.
+BB-Zero es un motor estilo AlphaZero para damas españolas, basado en PUCT, Monte Carlo Tree Search (MCTS), ruido Dirichlet, ajuste de temperatura y autoentrenamiento puro (*self-play*) sin heurísticas humanas.
 
-Escrito originalmente al 100 % en Python, BB‑Zero ha evolucionado hacia una **arquitectura híbrida en Python + bitboards en C++**, aumentando drásticamente su velocidad y manteniendo la compatibilidad tanto con Linux como con Windows. En su núcleo utiliza una **estructura personalizada de árbol persistente (`tt3`)** que separa las estadísticas ligeras de búsqueda de los estados pesados del tablero y recicla la memoria en lugar de desperdiciarla. Esto ahorra una enorme cantidad de **RAM y CPU**, permitiendo que una laptop *gamer* estándar ejecute cientos de *workers* en paralelo, cada uno construyendo su propio árbol persistente de manera simultánea. Para ser completamente honesto, cuando vi por primera vez lo poca RAM y CPU que consumía, por un momento pensé que había inventado algo totalmente nuevo que superaba al árbol de Leela Zero. Al investigar más a fondo, me di cuenta de que, aunque mi implementación es propia, había llegado de forma independiente a algo muy parecido a una técnica clásica de organización en memoria de los años 70 llamada **Structure of Arrays (SoA)**, que logra un nivel muy similar de eficiencia en memoria. BB‑Zero incluye tres modos integrados: Modo de Juego, Modo de Creación de Datasets y Modo de Entrenamiento.
+Escrito originalmente en Python, BB-Zero evolucionó hacia una **arquitectura híbrida en Python + bitboards en C++** compatible con Linux y Windows. En su núcleo utiliza una estructura personalizada de árbol persistente (`tt3`) que separa las estadísticas ligeras de búsqueda de los estados del tablero y recicla la memoria, de forma similar al diseño **Structure of Arrays (SoA)**. Gracias a su bajísimo consumo de RAM y CPU, una sola laptop *gamer* (RTX 4060, 16 GB de RAM) puede ejecutar **512–1,024 *workers* simultáneos** las 24 horas del día, reduciendo meses de entrenamiento a semanas.
 
-Mi objetivo a largo plazo es claro: **desafiar y eventualmente derrotar a Profound**, uno de los motores más fuertes de damas españolas documentado en la página **Programas de Damas Clásicas de Herson P. Guier**:  
+Mi objetivo es claro: **desafiar y eventualmente derrotar a Profound** —considerado el "Stockfish" de las damas españolas—, documentado en la página **Programas de Damas Clásicas de Herson P. Guier**:  
 https://damasclasicas.blogspot.com/
 
-Se estima que el proyecto estará terminado alrededor de **enero de 2027**.
-
 ---
 
-## Estado Actual
+## Progreso Actual y Hoja de Ruta
 
-Durante 2026, continué refinando y depurando toda la canalización de entrenamiento de BB‑Zero. Un avance decisivo fue identificar y corregir un error incompleto de inversión de signos durante las transformaciones del tablero según la perspectiva del jugador, el cual había estancado el aprendizaje anteriormente.
+La arquitectura utiliza un espacio unificado de **1024 acciones de política** con enmascaramiento estricto de movimientos legales, aperturas de 2 movimientos para dar variedad al entrenamiento y una **ventana deslizante de 200,000 partidas**.
 
-El 1 de noviembre de 2026 también completé una actualización importante en la representación de políticas de BB‑Zero. La salida de la red fue ampliada a un espacio unificado de **1024 acciones de política** con enmascaramiento estricto de movimientos legales en la inferencia, el MCTS y el entrenamiento, eliminando código heredado de versiones anteriores del motor.
+### Logros hasta ahora (Experimento 1 — Red Pequeña, ~7 MB, *La Marioneta*)
+* **50,000 partidas de *self-play*:** Logró derrotar a *Matilde* en partidas de evaluación.
+* **480,000 partidas de *self-play*:** Subió de Elo de forma sólida y dio mucha mejor pelea frente a un motor más avanzado que *Matilde*. Aún no se ha enfrentado a **Raptor**.
 
-En noviembre, BB‑Zero realizó una prueba preliminar de apenas **25,000 partidas de self‑play** durante casi dos días —con varias interrupciones y sin limpiar partidas con errores iniciales—. Aun bajo esas condiciones imperfectas, la red pequeña ya alcanzó un **nivel medio (justo debajo de avanzado)**, logrando superar ligeramente a *Matilde 1.18b* en partidas de evaluación.
-
-Gracias a la velocidad y al bajo consumo de RAM y CPU del nuevo núcleo de bitboards en C++ y de la **arquitectura de búsqueda `tt3`**, el motor escala ahora de 4–8 *workers* hasta **512–1,024 *workers* simultáneos** en una RTX 4060 (16 GB de RAM), manteniendo el consumo de memoria bajo y estable. Debido a esta enorme aceleración, lo que antes requería meses ahora puede completarse en **un par de semanas**.
-
-### Plan de Entrenamiento (Comienza el Domingo 13 de Diciembre de 2026)
-
-El entrenamiento ininterrumpido a gran escala comienza **el domingo 13 de diciembre de 2026 (tarde/noche)** y correrá sin detenerse durante **1 semana** (hasta el **20 de diciembre de 2026**), utilizando una **ventana deslizante de 200,000 partidas** (eliminando automáticamente las partidas más antiguas conforme se acumulan nuevas) y ejecutando **512 *workers* concurrentes las 24 horas del día** para mantener una estabilidad térmica óptima:
-
-1. **Experimento 1 — Red Pequeña (~7 MB, *La Marioneta*):** Concluyó con **500,000 partidas de self‑play**. Además, agregué aperturas de 2 movimientos y ajuste de ruido a las partidas de *self‑play* para darle más fuerza. Hoy lo mediré en un enfrentamiento a 2 movimientos contra un motor más fuerte que *Matilde*; si le gana, lo pondré una semana más hasta **1 millón de partidas**, y una vez que logre ganarle ya lo mediré contra **Raptor**. Si no, pasaré al Experimento 2.
-2. **Experimento 2 — Red Grande (~30 MB, *La MarionetaG*):** Preentrenada con una base de datos de partidas clásicas de damas españolas jugadas entre los mejores motores y grandes maestros —convertida mediante mi herramienta personalizada **`txt2npz`** (adaptada a partir de *verifikator*)—, seguida de autojuego continuo.
-
-### Evaluación y Sparring
-
-Al concluir esta semana de entrenamiento continuo, BB‑Zero volverá a ser puesto a prueba frente a su nuevo sparring, **Raptor SIMP** (https://github.com/Coconut3600/Raptor-NNUE), para medir su progreso real. Si Raptor aplasta a BB‑Zero, le daré **una semana adicional de entrenamiento** para llevarlo a un nivel superior, preparándolo para enfrentarse a todos los programas de Damas Españolas y ver si logra derrotar a **Profound**.
-
----
-
-## Video de la GUI
-
-Aquí puedes ver una demostración corta de la interfaz gráfica de BB‑Zero.  
-(Nota: la red neuronal mostrada aquí aún no ha sido entrenada correctamente.)
-
-https://www.youtube.com/watch?v=9LgB3CJ3WV4
+### Próximos Pasos
+1. **Experimento 1 — Rumbo al 1,000,000 de partidas (Inicia el 28 de diciembre de 2026):**  
+   El entrenamiento se reanuda el **28 de diciembre de 2026** durante una semana adicional de *self-play* ininterrumpido para alcanzar **1,000,000 de partidas**. Al terminar, se medirá de nuevo para ver si ya está listo para enfrentar a **Raptor** (https://github.com/Coconut3600/Raptor-NNUE), y en un futuro desafiar a **Profound**.
+2. **Experimento 2 — Red Grande (~30 MB, *La MarionetaG*):**  
+   Ya cuenta con un preentrenamiento basado en una base de datos de partidas clásicas de damas españolas jugadas por grandes maestros y motores fuertes, y está lista para entrar en *self-play* al concluir el Experimento 1.
 
 ---
 
 ## Plan de Publicación
 
-Una vez completado el entrenamiento, se liberará el código fuente de la **GUI de BB‑Zero** y del **motor de bitboards en C++** para que cualquier persona pueda compilarlo y jugarlo, incluyendo ya la red neuronal pequeña entrenada (*La_Marioneta*, ~7 MB).
+Una vez terminados los experimentos de entrenamiento, planeo liberar el **cerebro entrenado** junto con un **programa listo para ejecutarse**, para que cualquiera pueda correrlo y jugar contra BB-Zero fácilmente.
+
+---
+
+## Video de la GUI
+
+Aquí puedes ver una demostración corta de la interfaz gráfica de BB-Zero *(Nota: la red neuronal que aparece en este video anterior aún no estaba entrenada correctamente)*:
+
+https://www.youtube.com/watch?v=9LgB3CJ3WV4
+
+---
+
+## Vista Previa de la GUI
+
+A continuación se muestra una captura de pantalla de la GUI *(Nota: tomada con una versión inicial sin entrenar)*:
+
+### Modo de Juego
+![Modo de Juego](images/gameplay_es.png)
 
 ---
 
@@ -55,14 +54,3 @@ Agradecimientos especiales a **Herson P. Guier**, mi consultor y experto en regl
 
 **Autor:** Alberto Cervantes  
 **Palabras clave:** damas españolas, Spanish checkers, damas clásicas, motor de damas, AlphaZero, IA, Monte Carlo, reinforcement learning, PUCT, redes neuronales.
-
----
-
-## Vista Previa de la GUI
-
-A continuación se muestra una captura de pantalla de la GUI actual.
-(Nota: la red neuronal mostrada aquí aún no ha sido entrenada correctamente.)
-
-### Modo de Juego
-
-![Modo de Juego](images/gameplay_es.png)
